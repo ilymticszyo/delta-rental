@@ -124,6 +124,20 @@ curl -s http://127.0.0.1:8088/api/meta     # 经容器转发到后端
 
 ---
 
+## 手机预览（/mp/）
+
+一期 H5 在 `apps/mp`，不进上面的 Docker 镜像，避免改现有网页的构建。放到和接口同一个站点下，浏览器才能请求 `/api`（GitHub Pages 的 https 不能调用测试站的 http）。
+
+```bash
+cd apps/mp && npm ci && npm run build
+```
+
+把 `apps/mp/dist` 的内容拷到网站根目录的 `mp/`（得到 `mp/index.html` 和 `mp/assets/`）。现有 `location /` 的 `try_files` 能直接找到这些文件，一般不用改 nginx。用哈希路由，刷新 `/mp/#/lobby` 不会 404。
+
+打开 `http://<站点>/mp/` 时，页面发现自己不在 GitHub Pages 上，会先请求同域 `/api/meta`。成功就显示真实库存，算价走 `POST /api/pricing/quote`。失败会说明原因，并可以改回演示数据。
+
+GitHub Pages 工作流会在推到 `main` 时把这份 H5 放进站点的 `/mp/`，那一份按域名自动使用演示数据。
+
 ## 发版检查清单
 
 1. `npm test`（单测 + 契约测试全部通过）

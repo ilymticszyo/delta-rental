@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:contract": "vitest run tests/contract",
     "smoke": "node scripts/smoke.mjs",
-    "fake-api": "vite-node scripts/fake-api.ts"
+    "fake-api": "vite-node scripts/fake-api.ts",
+    "dev:mp": "npm --prefix apps/mp run dev",
+    "build:mp": "npm --prefix apps/mp run build"
   },
   "type": "module",
   "dependencies": {

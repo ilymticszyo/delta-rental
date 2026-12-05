@@ -22,6 +22,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Build mini-program H5 (demo on GitHub Pages)
+        working-directory: apps/mp
+        run: npm ci && npm run build
+      - name: Publish H5 under /mp/ without replacing the desktop site
+        run: mkdir -p dist/mp && cp -a apps/mp/dist/. dist/mp/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

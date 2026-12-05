@@ -72,6 +72,32 @@ CONTRACT_BASE_URL=http://127.0.0.1:3000 npm run test:contract
 
 环境变量见 `.env.example`。服务器部署（1Panel / OpenResty / Docker / HTTPS）见 [`deploy/README.md`](deploy/README.md)。
 
+## 手机预览（一期 H5）
+
+`apps/mp` 是客人用的手机门口：大厅、详情、算价、客服。界面是简体中文，顶部标题加底部「大厅 / 算价 / 客服」。不复制微信的标志。库存、算价、订单仍走现在的网页和 `/api`，这里不另做一套，也没有站内支付和登录。
+
+技术上用 Vue 3 + Vite，和现有网页同一套工具，单独放在 `apps/mp`，不进网页后台的依赖。页面按「以后能迁到 uni-app 再编译微信小程序」来拆。这一期只出 H5：还没有已备案的 https 域名，也没有小程序账号，不能提交微信审核。
+
+两种数据：
+
+- **演示**：内置库存。算价调用 `src/domain/pricing.ts`，和网页演示是同一套参考规则。GitHub Pages 这种 https 页面打不开测试站的 http 接口，所以默认看演示。
+- **接口**：请求同域 `/api`（`GET /lobby/accounts`、`POST /pricing/quote`、`GET /cs-agents/current` 等）。算价数字只采用服务器返回值。连不上时页面给出原因，可以重试或改回演示，不会空白。
+
+```bash
+cd apps/mp
+npm ci
+npm run dev
+# 浏览器打开 http://127.0.0.1:5174/
+# 开发时代理 /api：默认 http://127.0.0.1:8080
+# 指到测试站：VITE_MP_API_PROXY=http://106.15.108.94 npm run dev
+# 地址栏可强制：/?mode=demo  或  /?mode=live
+npm run build          # 产物 apps/mp/dist ，资源用相对路径
+```
+
+仓库根目录也可以 `npm run dev:mp` / `npm run build:mp`（需要先在 `apps/mp` 执行过 `npm ci`）。
+
+静态部署：把 `apps/mp/dist` 里的文件放到网站的 `/mp/` 目录（与现有网页同机，才能请求同域 `/api`）。GitHub Pages 在合并到 `main` 后会把演示版放到站点的 `/mp/`，例如 `https://ilymticszyo.github.io/delta-rental/mp/`。测试站则是 `http://106.15.108.94/mp/`，打开后会自动改读真实接口。右上角可以在「演示 / 接口」之间切换。
+
 ## 已知不足
 
 字典管理、客服排班编辑、站点设置、新建员工未做；截图以 data URL 存在 localStorage（演示用，容量有限）；大厅快捷筛选固定；保存新规则后已有账号需逐个编辑才会重算报价；移动端未专门适配；打包体积偏大（Element Plus 全量引入）。
