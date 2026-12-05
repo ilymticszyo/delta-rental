@@ -22,6 +22,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # 手机预览来自独立分支，不合并 feat/real-api。桌面站仍是这次 main 检出的演示版。
+      - name: Checkout mobile preview
+        uses: actions/checkout@v4
+        with:
+          ref: 9d09366a8d6a7dd8c0516a4fc759ec10af7a1503
+          path: mp-preview
+      - name: Build mobile preview
+        working-directory: mp-preview/apps/mp
+        run: npm ci && npm run build
+      - name: Place preview at /mp/
+        run: mkdir -p dist/mp && cp -a mp-preview/apps/mp/dist/. dist/mp/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
